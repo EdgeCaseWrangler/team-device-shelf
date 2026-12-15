@@ -16,9 +16,9 @@ You can add devices one at a time, paste a list, or upload a spreadsheet, and ex
 
 ## Why I Built It
 
-My QA team had no single source of truth for our test devices. Everyone tracked their own, it wasn't required, and a lot of people kept their lists in their heads, which didn't go well.
+Our QA team tracked our own test devices, but the rest of our product team had no single source of truth for theirs. Tracking wasn't required, and a lot of people kept their lists in their heads, which didn't go well.
 
-I offered to make a tracker. I spent an afternoon on it, got excited, and it turned into a full application. The demo for the team was planned for half an hour. The questions kept coming, and I called a break at an hour and a half. Afterward, a developer called me back to meet and talk more about it. It was such a fun experience.
+I offered to make a tracker for everyone. I spent an afternoon on it, got excited, and it turned into a full application. The demo for the team was planned for half an hour. The questions kept coming, and I called a break at an hour and a half. Afterward, a developer called me back to meet and talk more about it. It was such a fun experience.
 
 ## About This Demo
 
