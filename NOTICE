@@ -1,0 +1,14 @@
+This project includes parts that are not covered by the MIT License in LICENSE.
+
+Fonts, each licensed under the SIL Open Font License, Version 1.1:
+
+- Atkinson Hyperlegible, Copyright 2020 Braille Institute of America, Inc. (fonts/OFL-atkinson-hyperlegible.txt)
+- Bagel Fat One, Copyright 2022 The Bagel Fat Project Authors (fonts/OFL-bagel-fat-one.txt)
+- Nunito, Copyright 2014 The Nunito Project Authors (fonts/OFL-nunito.txt)
+- Patrick Hand, Copyright 2010-2012 Patrick Wagesreiter (fonts/OFL-patrick-hand.txt)
+- JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors (fonts/OFL-jetbrains-mono.txt)
+
+The font files were taken from the Fontsource packages (version 5.3.1).
+
+JSZip 3.10.1 (vendor/jszip.min.js), used to read spreadsheet uploads, is dual-licensed
+under the MIT License or GPLv3 (see vendor/JSZIP-LICENSE.md). It is used here under MIT.
