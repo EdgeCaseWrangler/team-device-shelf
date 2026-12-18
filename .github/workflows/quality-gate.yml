@@ -1,0 +1,73 @@
+# Publish the demo, but only if the Quality Gate passes. Same checks as the main
+# EdgeCaseWrangler site.
+#
+# How it works: each push to main starts this on a fresh GitHub computer. Job 1 runs
+# tests/quality-gate.mjs. If it finds a placeholder, a missing file, an outside request or
+# a private name, it exits with code 1, the job turns red, and job 2 never starts, so the
+# broken version never goes live. The last good version stays up.
+# Pull requests only run the check; nothing publishes until the change is on main.
+#
+# Needs one setting, done once: Settings > Pages > Build and deployment > Source:
+# GitHub Actions.
+#
+# Why each action is pinned to a long commit ID and not just "v7": a tag can be moved to
+# different code later. A commit ID can't, so nobody can swap what runs here without a
+# visible change to this file. The comment beside each one says which release it is.
+#
+# (Optional) Settings > Secrets and variables > Actions > New repository secret named
+# PRIVATE_NAMES turns on the automatic client-name check.
+
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # adds a "Run workflow" button on the Actions tab
+
+# Least privilege: this workflow can read the code and nothing else.
+permissions:
+  contents: read
+
+# If two pushes land close together, finish the deploy in progress, then run the newest.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # the check never pushes, so don't keep a token around
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Run the Quality Gate
+        run: node tests/quality-gate.mjs
+        env:
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+      - name: Gather only the files visitors need
+        # Leave out git data, this workflow and the tests: visitors don't need them.
+        run: rsync -a --exclude '.git' --exclude '.github' --exclude 'tests' --exclude '.gitignore' ./ _site/
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site/
+
+  publish:
+    name: Publish to GitHub Pages
+    needs: check            # waits for the check, and never runs if it failed
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write          # to publish the site
+      id-token: write       # to prove the upload came from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
