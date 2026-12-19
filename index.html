@@ -1602,7 +1602,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
     const active = state.q || state.view || Object.values(state.facets).some((x) => x.size);
     const sh = $("#showing"); sh.replaceChildren(`Showing ${list.length} of ${docs.length} units`);
     { const pq = state.q.trim().toUpperCase().replace(/^0X/, ""), look = /^[0-9A-F]{4}$/.test(pq) && pidLookup(pq);
-      if (look) sh.prepend(h("p", { class: "pidanswer" }, h("span", { "aria-hidden": "true" }, "🔎 "), h("strong", { class: "mono" }, pq), ` is an ${look.label}, ${look.via === "recovery backup" ? "as its recovery backup (VID 5678)" : "seen " + PID_KINDS.find((k) => k[1] === look.via)[3]}. `,
+      if (look) sh.prepend(h("p", { class: "pidanswer" }, h("span", { "aria-hidden": "true" }, "🔎 "), h("strong", { class: "mono" }, pq), ` is a ${look.label}, ${look.via === "recovery backup" ? "as its recovery backup (VID 5678)" : "seen " + PID_KINDS.find((k) => k[1] === look.via)[3]}. `,
         look.units.length ? `${look.units.length} on the shelf, listed below.` : "Nobody has one on the shelf yet.")); }
     if (active) sh.append(h("button", { class: "linkish", type: "button", "data-fk": "clear", onclick: () => { state.q = ""; $("#q").value = ""; state.view = null; state.facets = {}; followSearch(); render(); announce("Filters cleared. Showing all " + docs.length + " units."); $("#q").focus(); } }, "Clear filters"));
     renderTabs(list);
@@ -2648,7 +2648,7 @@ ${text}
     const box = $("#b-expect"), ex = expectedIds(d);
     box.hidden = !ex; if (!ex) return;
     const sets = ex.sets.map((x, i) => [i ? (i === ex.sets.length - 1 ? " or " : ", ") : "", h("strong", { class: "mono" }, x.pid), ` ${x.how}`]);
-    const kids = [h("div", {}, `An ${ex.label} shows `, ...sets.flat(), ex.sets.length > 1 ? ". The PID changes with how it's connected." : ".")];
+    const kids = [h("div", {}, `A ${ex.label} shows `, ...sets.flat(), ex.sets.length > 1 ? ". The PID changes with how it's connected." : ".")];
     const v = pidVerdict(d, d.pid);
     if (d.pid && v && !v.ok) {
       kids.push(h("div", { class: "warnline" }, `You logged ${d.pid}. ` + v.text));
@@ -2784,7 +2784,7 @@ ${text}
     // compare against the published PIDs only, never against what's already logged on the box (that would always "match")
     if (typed && v) hint.textContent = v.text;
     else if (ex) hint.textContent = `Look for ${ex.sets.map((x) => `${x.pid} (${x.label})`).join(", ")}.${ex.caveats.length ? " " + ex.caveats.join(" ") : ""}`;
-    else if (typed && boardForPid(typed)) { const b = pidLookup(typed); hint.textContent = `${typed} is an ${b.label} (${b.via}). This box isn't an Comet board I have PIDs for, so I can't check it against this one. ${unitsSentence(b.units, d.id)}`; }
+    else if (typed && boardForPid(typed)) { const b = pidLookup(typed); hint.textContent = `${typed} is a ${b.label} (${b.via}). This box isn't a Comet board I have PIDs for, so I can't check it against this one. ${unitsSentence(b.units, d.id)}`; }
     else if (d.pid) hint.textContent = `No published PIDs for this board. The box has ${d.pid} logged from before.`;
     else hint.textContent = "No published PIDs for this board yet. Whatever you type here gets saved to the box.";
     renderCheat(d);
@@ -2937,7 +2937,7 @@ ${text}
     const can = mine && !!sample && nn.length > 0;
     $("#tlBuild").hidden = !can;
     $("#tlBuild").textContent = d.timelineAt ? "✨ Refresh from my sticky notes" : "✨ Build it from my sticky notes";
-    $("#tlHint").textContent = !mine ? "" : !nn.length ? "Add sticky notes below and Claude can turn them into dated events." : !sample ? (window.claude && window.claude.use ? "Claude's helper isn't available in this view, so only logged health changes appear." : "In the full app, Claude turns sticky notes into dated events. This demo shows logged health changes only.") : stale ? "Your sticky notes changed since the last read. Refresh to update." : d.timelineAt ? `Read from your notes on ${fmtDay(d.timelineAt)}. Claude only uses what the notes say.` : "Claude reads this unit's sticky notes and pulls out what happened when. Nothing is guessed.";
+    $("#tlHint").textContent = !mine ? "" : !nn.length ? (window.claude && window.claude.use ? "Add sticky notes below and Claude can turn them into dated events." : "Add sticky notes below. In the full app, Claude turns them into dated events.") : !sample ? (window.claude && window.claude.use ? "Claude's helper isn't available in this view, so only logged health changes appear." : "In the full app, Claude turns sticky notes into dated events. This demo shows logged health changes only.") : stale ? "Your sticky notes changed since the last read. Refresh to update." : d.timelineAt ? `Read from your notes on ${fmtDay(d.timelineAt)}. Claude only uses what the notes say.` : "Claude reads this unit's sticky notes and pulls out what happened when. Nothing is guessed.";
   }
   $("#tlBuild").addEventListener("click", async () => {
     const d = devById(boxId); if (!d || !db || !sample || !isMine(d)) return;
@@ -3363,6 +3363,8 @@ Reply with JSON only: {"events":[{"date":"YYYY-MM-DD","text":"...","health":"","
     [/^Show (\d+) more$/, (m, i) => [`Pokaż jeszcze ${m[1]}`, `再显示 ${m[1]} 条`][i]],
     [/^(\S*\s*)(\d+) me too$/u, (m, i) => m[1] + [`${m[2]} × ja też`, `${m[2]} 人也遇到`][i]],
     [/^(\d+) reports? shown\.$/, (m, i) => [`Widoczne zgłoszenia: ${m[1]}.`, `显示 ${m[1]} 条报告。`][i]]);
+  // Public demo (no Claude): the honest versions of the lines that promised Claude's help
+  Object.assign(I18N, {"I have one too!” on anything already on the shelf, or paste a list, upload a spreadsheet, say it out loud, or add one at a time. In the full app, Claude sorts it into Hub names. This demo uses quick sorting.":["Też mam!” przy czymkolwiek, co już jest na półce, albo wklej listę, wgraj arkusz, powiedz to na głos lub dodawaj po jednym. W pełnej wersji Claude przypisze je do nazw z Hub. To demo używa szybkiego sortowania.","我也有！”，或者粘贴清单、上传表格、直接说出来，也可以逐个添加。完整版里 Claude 会帮你对应成 Hub 里的名称，这个演示用的是快速整理。"],"Report anything broken or confusing. In the full app, Claude answers right away and the auditor confirms within one workday. In this demo, your report stays in your browser.":["Zgłoś wszystko, co nie działa albo jest niejasne. W pełnej wersji Claude odpowiada od razu, a audytor potwierdza w ciągu jednego dnia roboczego. W tym demo zgłoszenie zostaje w twojej przeglądarce.","发现问题或看不懂的地方都可以反馈。完整版里 Claude 会立即回复，审核员会在一个工作日内确认。在这个演示里，你的反馈只保存在你的浏览器中。"],"Something broken, confusing or missing on this page? Tell us here. In the full app, Claude gives a quick first read right away, then the auditor checks the real code within one workday and answers below. In this demo, your report stays in your browser.":["Coś nie działa, jest niejasne albo czegoś brakuje na tej stronie? Napisz tutaj. W pełnej wersji Claude od razu wstępnie to ocenia, a potem audytor w ciągu jednego dnia roboczego sprawdza prawdziwy kod i odpowiada poniżej. W tym demo zgłoszenie zostaje w twojej przeglądarce.","这个页面有东西坏了、看不懂或缺了什么？在这里告诉我们。完整版里 Claude 会立即给出初步判断，随后审核员会在一个工作日内检查真实代码并在下方回复。在这个演示里，你的反馈只保存在你的浏览器中。"],"Paste your list":["Wklej swoją listę","粘贴你的清单"],"Dictate, then quick sorting reads it":["Podyktuj, a szybkie sortowanie to odczyta","口述后由快速整理识别"],"Add sticky notes below. In the full app, Claude turns them into dated events.":["Dodaj karteczki poniżej. W pełnej wersji Claude zamienia je w wydarzenia z datami.","在下面添加便签。完整版里 Claude 会把它们整理成带日期的事件。"]});
   const EMO_LEAD = /^((?:\p{Extended_Pictographic}|️|‍|\s)+)/u;
   function trText(src) {
     if (lang === "en" || src == null) return null;
@@ -3837,6 +3839,23 @@ Setup: ${r.env || "(not given)"}
     realDb = makeSandbox(null, seed, { allLocal: true, onChange: keep }); realUser = demoUser; realUid = DEMO_ME; realCanWrite = true;
     $("#exportBtn").hidden = false; $("#tmplBtn").hidden = false; $("#bkBtn").hidden = false;
     $("#pasteHow").textContent = "In the full app, Claude reads your list. This demo uses quick sorting instead.";
+    // This public copy has no Claude, so the lines that promise Claude's help get honest versions.
+    // Each swap writes new English into the text node; the translation watcher treats that as the new source.
+    const noClaude = [
+      ["Claude sorts it into Hub names for you.", "In the full app, Claude sorts it into Hub names. This demo uses quick sorting."],
+      ["Claude answers right away, and the auditor confirms within one workday.", "In the full app, Claude answers right away and the auditor confirms within one workday. In this demo, your report stays in your browser."],
+      ["Claude gives a quick first read right away. Then the auditor checks the real code within one workday and answers below: can it be fixed, and if not, why it has to be that way.", "In the full app, Claude gives a quick first read right away, then the auditor checks the real code within one workday and answers below. In this demo, your report stays in your browser."],
+      ["Tell Claude your list", "Paste your list"],
+      ["Dictate, then Claude sorts it", "Dictate, then quick sorting reads it"],
+    ];
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let tn;
+    while ((tn = tw.nextNode())) {
+      const rec = I18N_ORIG.get(tn), en = rec && tn.nodeValue === rec.out ? rec.en : tn.nodeValue;
+      let out = en; for (const [from, to] of noClaude) out = out.replace(from, to);
+      if (out !== en) tn.nodeValue = out;
+    }
+    // When the page opens in Polish or Chinese, this heading's emoji is split off after translation, so its English is gone; set the words directly
+    const hp = $("#hPaste").lastChild; if (hp && hp.nodeType === 3 && hp.previousSibling) hp.nodeValue = " Paste your list";
     $("#pvBtn").dataset.owner = "1"; $("#pvBtn").hidden = false;
     publicBar();
     await startReal();
