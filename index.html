@@ -407,9 +407,15 @@ tr.group td::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3
 }
 
 /* dialogs */
-dialog{border:2px solid var(--line);border-radius:22px;background:var(--surface);color:var(--fg);padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px -20px #0008}
+dialog{border:2px solid var(--line);border-radius:22px;background:var(--surface);color:var(--fg);padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:hidden;box-shadow:0 20px 60px -20px #0008}
 dialog::before{content:"";display:block;height:8px;background:var(--rainbow);position:sticky;top:0;z-index:2}
 dialog::backdrop{background:rgb(0 0 0 / .6);backdrop-filter:blur(2px)}
+/* Round corners on every window: the dialog is the rounded box and trims what's inside it (overflow:hidden), and only its one inner wrapper scrolls.
+   When one element is both the rounded box AND the thing that scrolls, browsers can paint its scroll strip square over the curved corners,
+   so the white inside looks square while the outline is round. [open] matters: a closed dialog has to keep the browser's display:none. */
+dialog[open]{display:flex;flex-direction:column}
+dialog::before{flex:none}
+dialog>*{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .dlg{display:grid;gap:14px;padding:18px}
 .dlg h2{font:700 24px var(--f-display);margin:0}
 .was{background:var(--sunk);border-radius:12px;padding:8px 12px;font-size:13px}
@@ -2354,7 +2360,7 @@ ${text}
     buildHealth(d); buildFeats(d);
     syncBox();
     if (!$("#box").open) $("#box").showModal();
-    $("#box").scrollTop = 0;
+    $("#box > .box").scrollTop = 0; // the inner wrapper scrolls now, not the dialog itself
     $("#boxTitle").focus();
   }
   function closeBox() { if ($("#box").open) $("#box").close(); }
@@ -2755,7 +2761,7 @@ ${text}
     $("#wizErr").textContent = "";
     $("#boxMain").hidden = true; $("#boxRec").hidden = false;
     syncWizHints(d); updateWiz(false);
-    $("#box").scrollTop = 0;
+    $("#box > .box").scrollTop = 0; // the inner wrapper scrolls now, not the dialog itself
     $("#wizBack").focus();
     announce("Rescue walkthrough. 13 steps in 4 phases. Use the checkboxes as you go.");
   }
