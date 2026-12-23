@@ -1,0 +1,16 @@
+# Dependabot settings. Copied into this project by guild-kit's join-wardens tool, so edit join-wardens.mjs in guild-kit and
+# run join-wardens again rather than editing this copy.
+#
+# Once a week Dependabot checks the code this project borrows (its GitHub Actions and,
+# for apps, its npm packages) and opens a pull request when a newer version is out.
+# Security fixes come as soon as GitHub hears of them, if Dependabot security updates
+# are turned on in the repository settings. You read and merge each pull request yourself.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]   # one pull request for all action updates, not one each
