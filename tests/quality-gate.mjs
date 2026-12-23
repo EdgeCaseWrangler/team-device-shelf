@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// ── Copied from EdgeCaseWrangler/guild-kit by join-guild (quality-gate/quality-gate.mjs) ──
+// ── Copied from EdgeCaseWrangler/guild-kit by join-wardens (quality-gate/quality-gate.mjs) ──
 // Please don't edit this copy. Change the shared gate in guild-kit, then run
-//   node tools/join-guild.mjs <this project>
+//   node tools/join-wardens.mjs <this project>
 // so every project gets the fix. A hand edit here is replaced at the next sync.
-// Shared gate fingerprint: f516d283df628180
+// Shared gate fingerprint: 482e6b473f61018d
 
-// The Guild's shared Quality Gate: one automatic proofreader for every EdgeCaseWrangler
+// The Wardens' shared Quality Gate: one automatic proofreader for every EdgeCaseWrangler
 // project, so every demo is held to the same checks as the main site.
 //
 //   node quality-gate/quality-gate.mjs [project-folder]     (defaults to the current folder)
@@ -21,14 +21,14 @@
 //
 // It needs nothing installed: only Node's built-in modules.
 //
-// Settings: a project can add .guild/quality-gate.json to skip folders, for example
+// Settings: a project can add .wardens/quality-gate.json (or the older .guild/quality-gate.json) to skip folders, for example
 //   { "skip": ["drafts", "vendor"] }
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { homedir } from 'node:os';
 
 const root = resolve(process.argv[2] || process.cwd());
-const configFile = join(root, '.guild', 'quality-gate.json');
+const configFile = ['.wardens', '.guild'].map((d) => join(root, d, 'quality-gate.json')).find((f) => existsSync(f)) || join(root, '.wardens', 'quality-gate.json');
 let config = {};
 try { if (existsSync(configFile)) config = JSON.parse(readFileSync(configFile, 'utf8')); }
 catch { console.error(`Couldn't read ${relative(root, configFile)}: it needs to be valid JSON.`); process.exit(1); }
@@ -39,8 +39,8 @@ const reminders = [];
 const check = (ok, pass, fail) => (ok ? passes : problems).push(ok ? pass : fail);
 
 // Every web page and stylesheet gets checked. Skipped: git's own files, installed packages,
-// tests, workflows, the Guild's private folder and anything the project's config names.
-const skip = new Set(['.git', '.github', '.guild', 'tests', 'node_modules', ...(config.skip || [])]);
+// tests, workflows, the Wardens' private folder and anything the project's config names.
+const skip = new Set(['.git', '.github', '.wardens', '.guild', 'tests', 'node_modules', ...(config.skip || [])]);
 const walk = (dir, ext) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? (skip.has(e.name) ? [] : walk(join(dir, e.name), ext)) : e.name.endsWith(ext) ? [join(dir, e.name)] : []);
 // markup is the page minus its inline <script> blocks and code samples (<pre> and <code>).
@@ -53,7 +53,7 @@ const pages = walk(root, '.html').map((file) => {
 const sheets = walk(root, '.css').map((file) => ({ file, name: relative(root, file), css: readFileSync(file, 'utf8') }));
 const each = (fn) => pages.flatMap((p) => fn(p).map((x) => `${p.name}: ${x}`));
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-console.log(`\nGuild Quality Gate: ${relative(process.cwd(), root) || '.'}`);
+console.log(`\nWardens' Quality Gate: ${relative(process.cwd(), root) || '.'}`);
 console.log(`Checking ${plural(pages.length, 'page')} and ${plural(sheets.length, 'stylesheet')}.`);
 
 // 1. No highlighted placeholders left. Placeholders are marked <mark class="ph"> so they
@@ -125,11 +125,11 @@ check(outside.length === 0, 'No outside requests', `Loads from other sites:\n   
 
 // 7. NDA guard: client names from past contracts must never appear.
 //    The list never sits in a repo. It comes from, in order: the PRIVATE_NAMES environment
-//    variable (a GitHub repository secret), the project's .guild/private-names.txt or
-//    tests/private-names.txt (both kept out of git by .gitignore), or ~/.guild/private-names.txt.
+//    variable (a GitHub repository secret), the project's .wardens/private-names.txt (or the older .guild/) or
+//    tests/private-names.txt (both kept out of git by .gitignore), or ~/.wardens/private-names.txt (or the older ~/.guild/).
 //    Only a count is ever printed, never a name, so a hit can't leak through the log itself.
 const nameSources = [process.env.PRIVATE_NAMES || '',
-  ...[join(root, '.guild', 'private-names.txt'), join(root, 'tests', 'private-names.txt'), join(homedir(), '.guild', 'private-names.txt')]
+  ...[join(root, '.wardens', 'private-names.txt'), join(root, '.guild', 'private-names.txt'), join(root, 'tests', 'private-names.txt'), join(homedir(), '.wardens', 'private-names.txt'), join(homedir(), '.guild', 'private-names.txt')]
     .filter(existsSync).map((f) => readFileSync(f, 'utf8'))];
 const names = [...new Set(nameSources.join('\n').split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#')))];
 if (names.length) {

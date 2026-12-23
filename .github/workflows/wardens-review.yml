@@ -1,0 +1,152 @@
+# The Wardens' pull request review (its instructions live in guild-kit's templates/review-prompt.md): Thorne, Wren, Lumen and Atlas look at every pull request
+# at the same time, the way a cross-functional team would, and post one comment with each
+# reviewer's yes or no. Lark joins them whenever the pull request changes words people read, and Opal
+# joins whenever it changes how a page looks. Copied into this project by guild-kit's join-wardens tool, so edit the
+# template in guild-kit and run join-wardens again rather than editing this copy.
+#
+# It needs two repository secrets (Settings > Secrets and variables > Actions):
+#   CLAUDE_CODE_OAUTH_TOKEN  lets the reviewers think (made with `claude setup-token`)
+#   WARDENS_KIT_TOKEN        read-only key to the private guild-kit repo, where the reviewers live
+#                            (the older name, GUILD_KIT_TOKEN, still works, so no new secret is needed)
+# Until both exist, every run says so and stops with a green check, so nothing looks broken.
+# Optional: PRIVATE_NAMES (one name per line) turns on Thorne's client-name check.
+#
+# Why these choices:
+# - Pull requests from forks are skipped (the action's default). A stranger's pull request
+#   could try to talk the reviewers into leaking a key; your own pull requests can't.
+# - The kit is fetched into the runner's temp folder, outside this project, so a pull
+#   request can't swap in its own version of the reviewers.
+# - Each action is pinned to a commit ID, not a tag, because a tag can be moved later.
+# - Nothing here can push code: the job can only read the code and write comments.
+
+name: Wardens review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+# A new push to the same pull request cancels the review of the older version.
+concurrency:
+  group: wardens-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Thorne, Wren, Lumen, Atlas, Lark and Opal
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The commit the pull request started from. GitHub tests a pull request as a merge, and
+      # that merge's first parent is the target branch, so HEAD^1 is "before this pull request".
+      # Every Wardens script compares against this to find the pull request's files.
+      WARDENS_BASE: HEAD^1
+      # The hooks are for working sessions on your computer; here nobody gets sent back to work.
+      WARDENS_HOOKS: 'off'
+      # For an app with a build step, the folder it builds into (join-wardens fills this in).
+      WARDENS_BUILD_DIR: ''
+    steps:
+      - name: Check the Wardens' keys are set up
+        id: keys
+        env:
+          HAS_CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          HAS_KIT: ${{ (secrets.WARDENS_KIT_TOKEN || secrets.GUILD_KIT_TOKEN) != '' }}
+        run: |
+          if [ "$HAS_CLAUDE" = "true" ] && [ "$HAS_KIT" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Wardens review is waiting::Add the CLAUDE_CODE_OAUTH_TOKEN and WARDENS_KIT_TOKEN repository secrets to turn on the Wardens' pull request reviews."
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          fetch-depth: 0           # every commit: WARDENS_BASE needs the merge's parents, and Thorne reads old commits for keys
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - name: Fetch the Wardens' kit into the runner's temp folder
+        if: steps.keys.outputs.ready == 'true'
+        env:
+          # The new secret name wins; the Guild-era name keeps working until you swap it.
+          KIT_TOKEN: ${{ secrets.WARDENS_KIT_TOKEN || secrets.GUILD_KIT_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/guild-kit"
+          curl -sSfL --retry 3 \
+            -H "Authorization: Bearer $KIT_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/EdgeCaseWrangler/guild-kit/tarball/main \
+            -o "$RUNNER_TEMP/guild-kit.tgz"
+          tar -xzf "$RUNNER_TEMP/guild-kit.tgz" --strip-components=1 -C "$RUNNER_TEMP/guild-kit"
+          # Playwright drives the real browser Wren and Lumen test in. --ignore-scripts: install
+          # files only, run nothing from the packages while installing.
+          cd "$RUNNER_TEMP/guild-kit"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Build the app so Wren and Lumen can test it
+        if: steps.keys.outputs.ready == 'true' && env.WARDENS_BUILD_DIR != ''
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Read the Wardens' review instructions from the kit
+        # The instructions live in guild-kit (templates/review-prompt.md), so a change to how the
+        # Wardens review reaches every project as soon as it merges there, with no copy to update.
+        id: prompt
+        if: steps.keys.outputs.ready == 'true'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: node "$RUNNER_TEMP/guild-kit/tools/review-prompt.mjs"
+
+      - name: The Wardens review the pull request
+        id: review
+        if: steps.keys.outputs.ready == 'true'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        env:
+          # Make the review wait for every reviewer. Without this, the reviewers start in the
+          # background and the run ends before any of them reports back, so nothing gets posted.
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Settings live in the kit, so a later fix there reaches every project without a new pull request.
+          settings: ${{ runner.temp }}/guild-kit/templates/review-settings.json
+          claude_args: |
+            --plugin-dir ${{ runner.temp }}/guild-kit/plugins/wardens
+            --allowedTools "Agent,Task,Read,Grep,Glob,Bash(git diff:*),Bash(node ${{ runner.temp }}/guild-kit/plugins/wardens/scripts/:*),Bash(node \"${{ runner.temp }}/guild-kit/plugins/wardens/scripts/:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),mcp__github_inline_comment__create_inline_comment"
+            --disallowedTools "Edit,Write,MultiEdit,NotebookEdit"
+          prompt: ${{ steps.prompt.outputs.text }}
+      - name: What the review did (reviewers, tools and errors only)
+        # The review's own output is hidden, so this prints a short, safe trace for debugging:
+        # which reviewers loaded, which tools ran, and any errors. Never the findings in full.
+        if: always() && steps.keys.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          EXEC_FILE: ${{ steps.review.outputs.execution_file }}
+        run: node "$RUNNER_TEMP/guild-kit/tools/review-trace.mjs" "$EXEC_FILE"
+
+      - name: Is this project's Quality Gate copy up to date?
+        # A heads-up only: an out-of-date copy shows a yellow note, it doesn't turn the run red.
+        if: steps.keys.outputs.ready == 'true'
+        continue-on-error: true
+        run: node "$RUNNER_TEMP/guild-kit/tools/join-wardens.mjs" . --check
+
+      - name: Thorne's hard rules decide the check mark
+        # Runs even if the review above hit a problem, so a leaked key always turns this run red.
+        # PRIVATE_NAMES goes only to this step: the reviewers above never see the names list.
+        if: always() && steps.keys.outputs.ready == 'true'
+        env:
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+        # --history also reads every old commit, because a key deleted from a file still lives in the commits before.
+        run: node "$RUNNER_TEMP/guild-kit/plugins/wardens/scripts/thorne-scan.mjs" --history
