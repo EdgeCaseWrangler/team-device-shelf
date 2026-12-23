@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' 'sha256-nqz1uTYWwARj5GfAkJpgTff7FbrxVlGstJj1RjV+mm8=' 'sha256-i23DcUhkQmDhdQ7EDwgyoaNJfKNBYiuGrjDpz/2sgY4=' 'sha256-yElQlJfgyAwNO3AYpKZ+wu88guEWts5gQv0SUPSrW6w='">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Team Device Shelf (Demo)</title>
 <meta name="description" content="A shared test-device tracker for a hardware QA team. Portfolio demo: an invented team and invented devices, and your changes stay in your own browser.">
@@ -430,6 +431,8 @@ label.f .req{color:var(--bad)}
 /* edit dialog: Close always at the top, Save/Cancel always at the bottom, however long the form gets */
 .dlghead{justify-content:space-between}
 #dlg .acts{position:sticky;bottom:0;z-index:2;margin:0 -18px -18px;padding:12px 18px;background:var(--surface);border-top:2px dashed var(--line)}
+/* on a very short screen (a laptop zoomed to 400%, a phone on its side) these pinned bars would cover what you're reading, so they scroll along instead */
+@media (max-height:30rem){.boxhead,.bulkbar,.pvbar,#dlg .acts{position:static!important}}
 .err{color:var(--bad);font-weight:700;min-height:1.2em;margin:0}
 /* ---- Themes (per viewer, Display > Theme). They come after the house light/dark so they win, and before the accessibility options so those still win. ---- */
 :root[data-skin="moon"]{--bg:#f6f0ff;--surface:#ffffff;--sunk:#ece3fb;--line:#8474b0;--fg:#241a3d;--muted:#5a4d7a;--accent:#7433e0;--accent-ink:#ffffff;--accent-strong:#5f22c4;--accent-soft:#efe5ff;--ok:#16774a;--ok-soft:#dcf5e6;--warn:#955600;--warn-soft:#fff0d6;--bad:#b11f4a;--bad-soft:#ffe3ec;--new:#0a67a6;--new-soft:#dcefff;--pink:#ffd3e6;--peach:#ffe2c7;--lemon:#fff5bf;--mint:#d3f5de;--sky:#d4ecff;--lilac:#e4dbff;--rainbow:linear-gradient(90deg,#ff9cc5,#ffbf86,#ffe683,#9fe6b3,#93d3ff,#b7a3ff);--moon:#ffd765;--cat:#4a3d6e;--cat-eye:#ffd765;--star:#a77ff0;--night:radial-gradient(circle at 8% -10%,#e6d6ff 0,transparent 40%),radial-gradient(circle at 96% 0%,#dfe8ff 0,transparent 34%),radial-gradient(circle at 60% 110%,#e9ddff 0,transparent 40%);--sticky:#fff3a3;--sticky-ink:#3b3100;--sticky-edge:#ecd76b;--fix:#d9eeff;--fix-ink:#0d2f52;--fix-edge:#9cc9f1;--tape:repeating-linear-gradient(45deg,#ffc2dc 0 6px,#ffe0ee 6px 12px);--tape-fix:repeating-linear-gradient(45deg,#9cc9f1 0 6px,#cfe5f8 6px 12px);--shadow:0 1px 0 #e1d5f5,0 6px 18px -10px #7433e055;--f-display:"Atkinson Hyperlegible",ui-sans-serif,system-ui,"Segoe UI",sans-serif;--f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;--f-hand:"Patrick Hand","Comic Neue","Segoe Print",cursive;--f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--r:16px;--t-pink:#ffd9ea;--t-pink-ink:#8a1650;--t-coral:#ffd8cf;--t-coral-ink:#922b12;--t-peach:#ffe3c4;--t-peach-ink:#8a4300;--t-lemon:#fff1a8;--t-lemon-ink:#665000;--t-lime:#e6f6b5;--t-lime-ink:#435a00;--t-mint:#cdf3da;--t-mint-ink:#11603a;--t-teal:#c4f0ec;--t-teal-ink:#0b5a55;--t-sky:#d3eaff;--t-sky-ink:#0b4f86;--t-lilac:#e4dcff;--t-lilac-ink:#4b2aa8;--t-berry:#f5d3ff;--t-berry-ink:#741a8a;--r-ansi:#2d4fb3;--r-ansi-ink:#ffffff;--r-iso:#b0246b;--r-iso-ink:#ffffff; --r-jis:#0f6e66;--r-jis-ink:#ffffff;--m-v1:#f3d9c2;--m-v1-ink:#6e3a10;--m-v2:#e9ecf2;--m-v2-ink:#3c4458;color-scheme:light}
@@ -601,8 +604,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 
 /* stickies */
 .composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
-.composer textarea{border:2px dashed var(--sticky-edge);background:var(--sticky);color:var(--sticky-ink);border-radius:4px;padding:9px 12px;width:100%;min-width:0;resize:vertical;font:19px/1.3 var(--f-hand)}
-.composer textarea::placeholder{color:var(--sticky-ink);opacity:.6}
+.composer textarea{border:2px dashed var(--sticky-ink);background:var(--sticky);color:var(--sticky-ink);border-radius:4px;padding:9px 12px;width:100%;min-width:0;resize:vertical;font:19px/1.3 var(--f-hand)}
+.composer textarea::placeholder{color:var(--sticky-ink);opacity:1}
 .stickies{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px 14px;padding:12px 2px 4px}
 .sticky{position:relative;background:var(--sticky);color:var(--sticky-ink);border-radius:2px 2px 14px 2px;padding:14px 12px 8px;display:grid;gap:4px;box-shadow:0 2px 0 var(--sticky-edge),0 10px 16px -12px #0007;min-width:0}
 .sticky::before{content:"";position:absolute;top:-9px;left:50%;width:64px;height:18px;transform:translateX(-50%) rotate(-3deg);background:var(--tape);opacity:.9;border-radius:2px}
@@ -696,7 +699,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 
 <a class="skip" href="#devlist">Skip to the device list</a>
 <div class="wrap">
-  <div id="demoBar" class="hint" data-noi18n style="padding:8px 12px;border:1px dashed var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><span style="flex:1 1 320px">🧪 Portfolio demo copy. Acme, its products, codenames, USB IDs and every device on this shelf are invented. The original was built for a real QA team; nothing from that company is in here.</span><button class="btn small" type="button" id="demoLoad" hidden>📦 Load the demo shelf</button><span id="demoMsg" role="status"></span></div>
+  <div id="demoBar" class="hint" lang="en" data-noi18n style="padding:8px 12px;border:1px dashed var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><span style="flex:1 1 320px">🧪 Portfolio demo copy. Acme, its products, codenames, USB IDs and every device on this shelf are invented. The original was built for a real QA team; nothing from that company is in here.</span><button class="btn small" type="button" id="demoLoad" hidden>📦 Load the demo shelf</button><span id="demoMsg" role="status"></span></div>
   <div class="pvbar" id="pvBar" role="region" aria-label="Teammate preview" hidden>
     <p id="pvMsg" tabindex="-1"><strong>🧪 Teammate preview.</strong> <span id="pvWhat"></span> Dummy data only: nothing you do here is saved, and your real shelf stays as it is.</p>
     <div class="row"><button class="btn small" type="button" id="pvSwap">Switch to an empty shelf</button><button class="btn small primary" type="button" id="pvExit">Exit preview</button></div>
@@ -1827,6 +1830,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
   }
   // turns one free-form line into a device; only keeps what the text actually says
   const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, sixty: 60, "sixty-five": 65, "sixty five": 65, "seventy-five": 75, "seventy five": 75, "ninety-six": 96, "ninety six": 96, hundred: 100, "one hundred": 100 };
+  const NO_NAME = /^unnamed device$/i; // what parseLine calls a line that never says which product it is
   function parseLine(line) {
     const orig = clip(line, 300).replace(/\b(?:um+|uh+|erm|er|hmm+|okay so|so yeah)\b[,]?\s*/gi, "").trim();
     let t = " " + orig.replace(/\b(one hundred|sixty[- ]five|seventy[- ]five|ninety[- ]six|sixty|hundred)\b(\s?percent)?/gi, (m, w) => String(WORDNUM[w.toLowerCase()] || m))
@@ -1834,7 +1838,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
     const take = (re) => { const m = t.match(re); if (m) t = t.replace(m[0], " "); return m; };
     let qty = 1, m;
     if ((m = take(/\b(?:x\s?(\d{1,3})|(\d{1,3})\s?x)\b/i)) || (m = take(/\((\d{1,3})\)/))) qty = +(m[1] || m[2]) || 1;
-    else if ((m = t.match(/^\s*(\d{1,3})\s+(?=\S)/))) { qty = +m[1]; t = t.replace(m[0], " "); }
+    // "2 comet" is two of them, but "75 comet" is one 75% keyboard: a number that's a keyboard size stays on the line for the layout step below
+    else if ((m = t.match(/^\s*(\d{1,3})\s+(?=\S)/)) && !(["60", "65", "75", "96", "100"].includes(m[1]) && guessType(t) === "keyboard")) { qty = +m[1]; t = t.replace(m[0], " "); }
     qty = Math.min(Math.max(qty, 1), 50);
     const stageM = take(/\b(EVT|DVT2?|PVT\d?|PROD|MP)\b/i);
     // language first ("DE ISO", "German", "Nordic"…), then plain ISO / ANSI. Two-letter codes must be capitals so "de"/"ar" inside a note don't count.
@@ -1869,7 +1874,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
   // naming convention for anything the catalog doesn't know: HE / ISO / EVT… in capitals, everything else Title Case
   const UPPER = new Set(["he", "tkl", "ansi", "iso", "jis", "rgb", "evt", "dvt", "pvt", "prod", "mp", "pcba", "usb", "bt", "mx", "v1", "v2", "v3", "pc", "led"]);
   function tidyName(n) {
-    return String(n || "").replace(/\s+/g, " ").trim().split(" ").map((w) => {
+    // filter(Boolean): splitting an empty name gives one empty word, and an empty word has no first letter to capitalize
+    return String(n || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean).map((w) => {
       const lw = w.toLowerCase(), core = lw.replace(/[^a-z0-9]/g, "");
       if (UPPER.has(core)) return w.toUpperCase();
       if (/^\(?pcba\)?$/i.test(w)) return w.toUpperCase();
@@ -1983,16 +1989,18 @@ ${text}
       for (const c of r.getElementsByTagName("c")) {
         const t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0];
         let val = t === "s" ? (shared[+(v && v.textContent)] || "") : t === "inlineStr" ? [...c.getElementsByTagName("t")].map((x) => x.textContent).join("") : (v ? v.textContent : "");
-        out[colIdx(c.getAttribute("r") || "A")] = val;
+        const at = colIdx(c.getAttribute("r") || "A");
+        if (at >= 0 && at < 500) out[at] = val; // a made-up column like ZZZZZ would otherwise build a row millions of slots long and freeze the tab
       }
       if (out.some((x) => String(x || "").trim())) rows.push(Array.from(out, (x) => x || ""));
-      if (rows.length > 2000) break;
+      if (rows.length >= 20000) break;
     }
     return rows;
   }
   const HEADERS = { name: /^(device|name|product|model|item|description|unit)s?$/i, type: /^(type|category|kind)$/i, stage: /^(stage|build|phase|build stage)$/i,
     layout: /^(layout|size|form ?factor)$/i, region: /^(region|language|lang|iso\/ansi)$/i, conn: /^(connection|connectivity|conn|wired\/wireless)$/i,
     serial: /^(serial|sn|s\/n|serial ?(number|no\.?|#))$/i, location: /^(location|spot|box|where|bin|shelf)$/i, color: /^(colou?r|frame colou?r)$/i, notes: /^(notes?|comments?|remarks?|status)$/i, qty: /^(qty|quantity|count|#|units)$/i };
+  const MAX_ROWS = 1000, MAX_LINES = 300;
   function rowsToItems(rows) {
     if (!rows.length) return [];
     const head = rows[0].map((x) => String(x).trim());
@@ -2001,14 +2009,16 @@ ${text}
     const body = hasHeader ? rows.slice(1) : rows;
     if (map.name == null) map.name = hasHeader ? head.findIndex((_, i) => !Object.values(map).includes(i)) : 0;
     const used = new Set(Object.values(map));
-    return body.slice(0, 1000).map((r) => {
+    const items = body.slice(0, MAX_ROWS).map((r) => {
       const g = (k) => (map[k] != null && map[k] >= 0 ? String(r[map[k]] || "").trim() : "");
       const extra = r.map((x, i) => (!used.has(i) && String(x).trim() ? (hasHeader && head[i] ? head[i] + ": " : "") + String(x).trim() : "")).filter(Boolean).join(" · ");
       const line = r.filter((x) => String(x).trim()).join(" ");
       const base = parseLine(g("name") + " " + [g("stage"), g("layout"), g("region"), g("conn")].join(" "));
       return cleanItem({ name: base.name, type: g("type") || base.type, stage: g("stage") || base.stage, layout: g("layout") ? (/^\d+$/.test(g("layout")) ? g("layout") + "%" : g("layout")) : base.layout,
         region: g("region") || base.region, conn: g("conn") || base.conn, qty: g("qty") || base.qty, notes: [g("notes"), extra, base.notes].filter(Boolean).join(" · "), line, serial: g("serial"), color: g("color") || base.color, location: g("location") });
-    }).filter((x) => x.name && x.name !== "Unnamed device");
+    }).filter((x) => x.name && !NO_NAME.test(x.name));
+    items.leftOut = Math.max(0, body.length - MAX_ROWS);
+    return items;
   }
   // ---- preview + save ----
   function showPreview(items, how) {
@@ -2019,6 +2029,8 @@ ${text}
       const typeSel = h("select", { "aria-label": `Type for ${it.name}`, onchange: (e) => { it.type = e.target.value; } }, TYPES.map((t) => h("option", { value: t, selected: t === it.type ? true : null }, t)));
       const qtyIn = h("input", { type: "number", min: "1", max: "50", value: String(it.qty), "aria-label": `How many of ${it.name}`, oninput: (e) => { it.qty = Math.min(Math.max(parseInt(e.target.value, 10) || 1, 1), 50); } });
       const keep = h("input", { type: "checkbox", checked: true, "aria-label": `Add ${it.name}`, onchange: (e) => { it.keep = e.target.checked; updPrevCount(); } });
+      // once a row is saved it unticks itself, so trying again after an error never adds it twice
+      it.saved = (left) => { if (left) { it.qty = left; qtyIn.value = String(left); } else { it.keep = false; keep.checked = false; } };
       const bits = [it.stage, it.layout, it.region, it.conn, ...it.tags].filter(Boolean);
       tb.append(h("tr", {}, h("td", {}, keep), h("td", {}, nameIn), h("td", {}, typeSel), h("td", {}, qtyIn),
         h("td", {}, bits.length ? h("div", { class: "tags" }, bits.map((b) => h("span", { class: "tag c-plain" }, b))) : h("span", { class: "meta" }, "just the name"), it.notes ? h("div", { class: "meta" }, it.notes) : null)));
@@ -2044,10 +2056,11 @@ ${text}
   }
   async function saveItems(items, typedIn, ids) {
     let done = 0; const total = items.reduce((a, x) => a + x.qty, 0);
-    for (const it of items) for (let k = 1; k <= it.qty; k++) {
+    for (const it of items) for (let k = 1, all = it.qty; k <= all; k++) {
       const id = `u-${slugify(it.name)}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-      await db.collection(DEV).doc(id).set(deviceDoc(it, k, it.qty, typedIn));
+      await db.collection(DEV).doc(id).set(deviceDoc(it, k, all, typedIn));
       if (ids) ids.push(id);
+      if (it.saved) it.saved(all - k);
       done++; if (total > 15 && done % 10 === 0) announce(`Saved ${done} of ${total}`);
     }
     return total;
@@ -2058,14 +2071,16 @@ ${text}
     $("#prevAdd").disabled = true; $("#prevErr").textContent = "";
     try {
       const n = await saveItems(items, false);
-      $("#addDlg").close(); resetAdd();
+      const left = leftover; resetAdd();
+      if (left) { left.box.value = left.text; showWay(left.way); } else $("#addDlg").close();
       state.tab = "all"; saveView(); render();
       toast(`📦 ${n} device${n === 1 ? "" : "s"} on your shelf!`);
     } catch (e) { $("#prevErr").textContent = errText(e); }
     finally { updPrevCount(); }
   };
   $("#prevBack").onclick = () => { resetAdd(); };
-  function resetAdd() { preview = []; $("#previewSec").hidden = true; $("#pasteIn").value = ""; $("#fileIn").value = ""; }
+  let leftover = null; // lines past the limit wait here until the first batch is added, then go back in the box
+  function resetAdd() { preview = []; leftover = null; $("#previewSec").hidden = true; $("#pasteIn").value = ""; $("#speakIn").value = ""; $("#fileIn").value = ""; }
   // ---- the three ways ----
   const WAYS = { paste: ["#wayPaste", "#panelPaste", "#pasteIn"], speak: ["#waySpeak", "#panelSpeak", "#speakIn"], file: ["#wayFile", "#panelFile", "#fileIn"], one: ["#wayOne", "#panelOne", "#oneGo"] };
   (() => {
@@ -2091,19 +2106,24 @@ ${text}
   $("#pasteGo").onclick = () => sortList($("#pasteIn"), $("#pasteGo"), false);
   $("#speakGo").onclick = () => sortList($("#speakIn"), $("#speakGo"), true);
   async function sortList(box, btn, spoken) {
-    let text = box.value.trim().slice(0, 8000);
+    let text = box.value.trim();
     if (!text) { box.focus(); toast(spoken ? "Nothing heard yet. Start dictation and talk into the box." : "Drop your list in the box first."); return; }
     // dictation often arrives as one long line: split on "next", "new line", commas and periods
     if (spoken || !/\n/.test(text)) text = text.replace(/\s*(?:\bnext( one)?\b|\bnew line\b|\bnew paragraph\b|[.;]\s+|,\s+(?=(?:and\s+)?(?:\d|one|two|three|four|five|six|seven|eight|nine|ten|a |an |evt|dvt|pvt|prod|comet|lantern|pebble|orbit|wisp|kestrel|otter|finch|teacup|saucer|kettle|hush|glide)))\s*/gi, "\n");
-    const lines = text.split(/\n|;/).map((x) => x.replace(/^(and|also|then)\s+/i, "").trim()).filter(Boolean);
+    const every = text.split(/\n|;/).map((x) => x.replace(/^(and|also|then)\s+/i, "").trim()).filter(Boolean);
+    // one batch at a time: 300 lines, and no more than Claude can read in one go
+    let size = 0; const lines = every.filter((x, i) => i < MAX_LINES && (i === 0 || (size += x.length + 1) < (sample ? 8000 : Infinity)));
+    const rest = every.slice(lines.length); text = lines.join("\n");
+    leftover = rest.length ? { box, way: spoken ? "speak" : "paste", text: rest.join("\n") } : null;
+    const more = rest.length ? ` That's the first ${lines.length} of ${every.length} lines. Add these, and the other ${rest.length} will be waiting in the box.` : "";
     if (sample) {
       btn.textContent = "✨ Claude is reading your list…"; announce("Claude is reading your list.");
-      try { const items = await sortWithClaude(text, spoken); if (items.length) { showPreview(items, `Claude sorted ${items.length} item${items.length === 1 ? "" : "s"}.`); return; } }
+      try { const items = await sortWithClaude(text, spoken); if (items.length) { showPreview(items, `Claude sorted ${items.length} item${items.length === 1 ? "" : "s"}.` + more); return; } }
       catch (e) { if (e && e.code === "not_granted") sample = null; toast("Claude couldn't sort it this time, so I used quick sorting."); }
       finally { btn.disabled = false; btn.textContent = "✨ Sort it out"; }
     }
     btn.disabled = false;
-    showPreview(lines.slice(0, 300).map(parseLine), `Quick-sorted ${lines.length} line${lines.length === 1 ? "" : "s"}.`);
+    showPreview(lines.map(parseLine), `Quick-sorted ${lines.length} line${lines.length === 1 ? "" : "s"}.` + more);
   }
   $("#fileIn").addEventListener("change", async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -2112,7 +2132,7 @@ ${text}
       const rows = /\.csv$/i.test(f.name) || f.type === "text/csv" ? parseCSV(await f.text()) : await parseXLSX(await f.arrayBuffer());
       const items = rowsToItems(rows);
       if (!items.length) { toast("I couldn't find any devices in that file. Is there a column of device names?"); return; }
-      showPreview(items, `Read ${items.length} row${items.length === 1 ? "" : "s"} from ${f.name}.`);
+      showPreview(items, `Read ${items.length} row${items.length === 1 ? "" : "s"} from ${f.name}.` + (items.leftOut ? ` ${items.leftOut} more didn't fit. Put them in a second file and add that next.` : ""));
     } catch (err) { toast(/xls$/i.test(f.name) ? "Old .xls files aren't supported. Save it as .xlsx or .csv and try again." : "I couldn't read that file. Try saving it as .xlsx or .csv."); }
   });
   $("#tmplBtn").onclick = async () => {
@@ -2126,6 +2146,7 @@ ${text}
   let qpT;
   $("#quickIn").addEventListener("input", () => { clearTimeout(qpT); qpT = setTimeout(() => { const v = $("#quickIn").value.trim();
     if (!v) { $("#quickPreview").textContent = ""; return; } const it = parseLine(v);
+    if (NO_NAME.test(it.name)) { $("#quickPreview").textContent = "Keep going: which device is it?"; return; }
     $("#quickPreview").textContent = `Will add: ${quickSummary(it)}` + (it.fixed ? ` (read "${it.fixed}" as ${it.name})` : ""); }, 150); });
   let qcPending = null;
   function hideConfirm() { qcPending = null; $("#quickConfirm").hidden = true; }
@@ -2134,6 +2155,7 @@ ${text}
     const v = $("#quickIn").value.trim(); if (!v) return;
     if (!db || !DEV || !canWrite) { toast("Saving isn't available in this view."); return; }
     const it = parseLine(v);
+    if (NO_NAME.test(it.name)) { toast("Which device is it? Add its name, like Wisp or Comet."); $("#quickIn").focus(); return; }
     // we changed what they typed (a misspelling, or the lineup rule): show the result and ask first
     if (it.fixed) {
       const keep = { ...it, name: tidyName(it.fixed), fixed: "" };
@@ -2233,7 +2255,10 @@ ${text}
   const EMO_RE = /\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*️?/gu;
   const stripEmoji = (t) => String(t).replace(EMO_RE, "").replace(/\s{2,}/g, " ").trim();
   let liveT;
-  function announce(msg) { const el = $("#live"); el.textContent = ""; clearTimeout(liveT); liveT = setTimeout(() => { el.textContent = stripEmoji(msg); }, 60); }
+  // An open window makes everything outside it silent to a screen reader, so the live region moves into whichever window is on top.
+  const topLayer = () => [...document.querySelectorAll("dialog[open]")].at(-1) || document.body;
+  function announce(msg) { const el = $("#live"), host = topLayer(), moved = el.parentNode !== host; el.textContent = ""; if (moved) host.append(el);
+    clearTimeout(liveT); liveT = setTimeout(() => { el.textContent = stripEmoji(msg); }, moved ? 180 : 60); }
   let countT;
   function announceCount() { clearTimeout(countT); countT = setTimeout(() => { const c = lastCounts, u = `${c.match} unit${c.match === 1 ? "" : "s"} match`;
     const mv = qMoved ? `Moved to the ${qMoved} tab. ` : ""; qMoved = "";
@@ -2263,7 +2288,7 @@ ${text}
 
   let toastT;
   function toast(msg) {
-    let t = $(".toast"); const host = document.querySelector("dialog[open]") || document.body;
+    let t = $(".toast"); const host = topLayer();
     if (!t) t = h("div", { class: "toast", "aria-hidden": "true" }); if (t.parentNode !== host) host.append(t);
     t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3200);
     announce(msg);
@@ -2276,6 +2301,9 @@ ${text}
     return "Couldn't save just now. Try again in a moment.";
   }
   const nowIso = () => new Date().toISOString();
+  // The calendar day where you are. toISOString() gives the day in Greenwich, which is already tomorrow by evening in the US.
+  const localDay = (at) => { if (at !== undefined && at.length <= 10) return at; const d = at ? new Date(at) : new Date(); if (isNaN(d)) return String(at).slice(0, 10);
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
   const fmtDate = (iso) => { const t = Date.parse(iso); return isNaN(t) ? "" : new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
   const devById = (id) => docs.find((d) => d.id === id);
 
@@ -2423,7 +2451,7 @@ ${text}
     if (document.activeElement !== $("#b-kfw")) $("#b-kfw").value = dockFw;
     const sl = $("#setList"); sl.replaceChildren();
     for (const [i, x] of d.settings.entries()) if (!FW_KEYS.includes(x.k)) sl.append(h("li", {}, h("span", { class: "tag settag" }, h("span", { "aria-hidden": "true" }, "⚙️ "), `${x.k}: ${x.v}`),
-      isMine(d) ? h("button", { class: "linkish", type: "button", "aria-label": `Remove setting ${x.k}`, onclick: () => saveSettings(d, d.settings.filter((_, j) => j !== i)) }, "Remove") : null));
+      isMine(d) ? h("button", { class: "linkish", type: "button", "data-rm": "1", "aria-label": `Remove setting ${x.k}`, onclick: async (e) => { const at = [...sl.querySelectorAll("[data-rm]")].indexOf(e.currentTarget); await saveSettings(d, d.settings.filter((_, j) => j !== i)); focusNext("#setList", at, "#setK"); } }, "Remove") : null));
     if (!sl.children.length) sl.append(h("li", { class: "meta" }, "No settings logged yet."));
     $("#setKeys").replaceChildren(...[...new Set(["Polling rate", "Debounce", "Actuation point", "Rapid trigger", "RGB mode", "Sleep timer", "Profile", "Hub version", ...docs.flatMap((x) => x.settings.map((y) => y.k))])].map((k) => h("option", { value: k })));
     // other people's devices are read-only here
@@ -2442,6 +2470,9 @@ ${text}
     // the timeline button is only for the owner; keep it out of the read-only lock
     for (const el of $("#boxMain").querySelectorAll("#tlBuild")) { if (mine) { el.disabled = false; delete el.dataset.ro; } }
   }
+  // Removing something also removes the button you just pressed. Without this, keyboard focus falls back to the top of the page.
+  function focusNext(list, i, fallback) { setTimeout(() => { const now = document.activeElement; if (now && now !== document.body && now.tagName !== "DIALOG") return;
+    const left = $(list).querySelectorAll("[data-rm]"); (left[Math.min(i, left.length - 1)] || $(fallback)).focus(); }, 120); }
   async function saveSettings(d, list) {
     if (!isMine(d)) return;
     try { await db.collection(DEV).doc(d.id).update({ settings: list.slice(0, 40), updatedAt: nowIso() }); toast("⚙️ Settings saved"); } catch (e) { toast(errText(e)); }
@@ -2457,7 +2488,7 @@ ${text}
   $("#b-fw").addEventListener("change", async (e) => {
     const d = devById(boxId); if (!d || !isMine(d)) return;
     const fw = clip(e.target.value, 40); if (fw === d.fw) return;
-    try { await db.collection(DEV).doc(d.id).update({ fw, fwChecked: new Date().toISOString().slice(0, 10), updatedAt: nowIso() }); toast(fw ? `Firmware ${fw} saved` : "Firmware cleared"); } catch (err) { toast(errText(err)); }
+    try { await db.collection(DEV).doc(d.id).update({ fw, fwChecked: localDay(), updatedAt: nowIso() }); toast(fw ? `Firmware ${fw} saved` : "Firmware cleared"); } catch (err) { toast(errText(err)); }
   });
   // dongle and dock firmware live in settings under fixed keys
   const FW_KEYS = ["Dongle FW", "Dock FW"];
@@ -2695,8 +2726,8 @@ ${text}
   }
   function stickyEl(n) {
     const when = fmtDate(n.createdAt), what = n.kind === "recovery" ? "recovery log" : "sticky note";
-    const del = h("button", { type: "button", "aria-label": `Remove ${what} from ${when}`, onclick: () => { del.hidden = true; sure.hidden = false; sure.focus(); } }, "Remove");
-    const sure = h("button", { type: "button", hidden: true, "aria-label": `Yes, remove ${what} from ${when}`, onclick: () => removeNote(n) }, "Yes, remove");
+    const del = h("button", { type: "button", "data-rm": "1", "aria-label": `Remove ${what} from ${when}`, onclick: () => { del.hidden = true; sure.hidden = false; sure.focus(); } }, "Remove");
+    const sure = h("button", { type: "button", hidden: true, "aria-label": `Yes, remove ${what} from ${when}`, onclick: async () => { const at = [...$("#stickies").children].indexOf(card); await removeNote(n); focusNext("#stickies", at, "#noteNew"); } }, "Yes, remove");
     const edit = h("button", { type: "button", "aria-label": `Edit ${what} from ${when}`, onclick: () => startEditNote(n, card) }, "Edit");
     const edited = n.updatedAt && n.updatedAt !== n.createdAt ? " · edited" : "";
     const card = h("article", { class: "sticky" + (n.kind === "recovery" ? " fix" : ""), "aria-label": `${what[0].toUpperCase() + what.slice(1)}, ${when}` },
@@ -2931,10 +2962,10 @@ ${text}
   const fmtDay = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Date unknown"; };
   function renderTimeline(d) {
     const ev = [];
-    for (const x of d.healthLog) ev.push({ date: x.at.slice(0, 10), sort: x.at, text: `${HEALTH[x.health][0]} Marked ${HEALTH[x.health][1]}`, src: "logged on the shelf" });
-    for (const n of notesOf(d.id)) if (n.kind === "recovery") ev.push({ date: n.createdAt.slice(0, 10), sort: n.createdAt, text: `🪄 Rescue walkthrough: ${n.recovery.outcome === "fixed" ? "out of bootloader" : n.recovery.outcome === "stuck" ? "still stuck" : "logged"}`, src: "rescue walkthrough" });
+    for (const x of d.healthLog) ev.push({ date: localDay(x.at), sort: x.at, text: `${HEALTH[x.health][0]} Marked ${HEALTH[x.health][1]}`, src: "logged on the shelf" });
+    for (const n of notesOf(d.id)) if (n.kind === "recovery") ev.push({ date: localDay(n.createdAt), sort: n.createdAt, text: `🪄 Rescue walkthrough: ${n.recovery.outcome === "fixed" ? "out of bootloader" : n.recovery.outcome === "stuck" ? "still stuck" : "logged"}`, src: "rescue walkthrough" });
     for (const x of d.timeline) ev.push({ date: x.date, sort: x.date || "0", text: `${x.health ? HEALTH[x.health][0] + " " : "🗒️ "}${x.text}`, src: x.approx ? "from your sticky notes · date is when the note was written" : "from your sticky notes", approx: x.approx });
-    if (d.createdAt) ev.push({ date: d.createdAt.slice(0, 10), sort: d.createdAt, text: "📦 Added to the shelf", src: "" });
+    if (d.createdAt) ev.push({ date: localDay(d.createdAt), sort: d.createdAt, text: "📦 Added to the shelf", src: "" });
     ev.sort((a, b) => b.sort.localeCompare(a.sort));
     $("#tlList").replaceChildren(...(ev.length ? ev.map((x) => h("li", {}, h("time", { datetime: x.date || null }, (x.approx ? "About " : "") + fmtDay(x.date)), h("span", {}, x.text), x.src ? h("span", { class: "src" }, x.src) : null))
       : [h("li", {}, h("span", {}, "Nothing yet. Health changes get dated here from now on."))]));
@@ -2949,11 +2980,11 @@ ${text}
     const d = devById(boxId); if (!d || !db || !sample || !isMine(d)) return;
     const nn = notesOf(d.id).filter((n) => n.kind !== "recovery");
     const btn = $("#tlBuild"); btn.disabled = true; btn.textContent = "✨ Reading your notes…"; announce("Reading your sticky notes.");
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDay();
     const prompt = `You turn a QA tester's sticky notes about one test device into a short health timeline.
 Device: ${coreName(d)}${d.stage ? " (" + d.stage + ")" : ""}. Today is ${today}.
 Notes (each has the date it was written):
-${nn.map((n, i) => `${i + 1}. written ${n.createdAt.slice(0, 10)}: ${n.text.replace(/\s+/g, " ").slice(0, 600)}`).join("\n")}
+${nn.map((n, i) => `${i + 1}. written ${localDay(n.createdAt)}: ${n.text.replace(/\s+/g, " ").slice(0, 600)}`).join("\n")}
 Rules: use only what the notes say; never invent events or causes. One event per distinct thing that happened to the unit (broke, bricked, stuck in bootloader, recovered, part stopped working, firmware flashed, tested OK).
 Date: if a note gives a date for the event (e.g. "9/3"), use it as YYYY-MM-DD, picking the most recent such date on or before the note's written date, and set approx false. Otherwise use the note's written date and set approx true.
 health: the unit's state right after the event, one of working, partial, boot, dead, or "" if the note doesn't say.
@@ -3248,7 +3279,7 @@ Reply with JSON only: {"events":[{"date":"YYYY-MM-DD","text":"...","health":"","
     ["Connection","conn"],["Color","color"],["Generation",(d)=>d.gen?"V"+d.gen:""],["Location",(d)=>isMine(d) ? d.location : `With ${personName(d.owner)}`],["Dongle",(d)=>dongleText(d).replace(/\p{Extended_Pictographic}️?\s*/gu,"").replace(/^—$/,"None")],
     ["Health",(d)=>HEALTH[d.health][1]],["What works",worksText],["PID","pid"],
     ["Serial","serial"],["SKU","sku"],["Firmware","fw"],["Dongle FW",(d)=>fwOf(d,"Dongle FW")],["Dock FW",(d)=>fwOf(d,"Dock FW")],["FW checked","fwChecked"],["Tags",(d)=>d.tags.join("; ")],["Guesses to confirm",(d)=>d.guess.join("; ")],
-    ["Short note","notes"],["Sticky notes",(d)=>notesOf(d.id).map((n)=>`[${n.createdAt.slice(0,10)}${n.kind==="recovery"?" recovery":""}] ${n.text.replace(/\s*\n\s*/g," / ")}`).join(" | ")],
+    ["Short note","notes"],["Sticky notes",(d)=>notesOf(d.id).map((n)=>`[${localDay(n.createdAt)}${n.kind==="recovery"?" recovery":""}] ${n.text.replace(/\s*\n\s*/g," / ")}`).join(" | ")],
     ["Unit","unit"],["Original list line","oldLine"],["Origin",(d)=>isNew(d)?"Added on the shelf":"Old sheet"]];
   const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   async function exportCsv() {
@@ -3256,7 +3287,7 @@ Reply with JSON only: {"events":[{"date":"YYYY-MM-DD","text":"...","health":"","
     if (!dl) { toast("Export isn't available in this view."); return; }
     const sorted = [...docs].sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || a.name.localeCompare(b.name) || byStage(a.stage, b.stage) || bySize(a.layout, b.layout));
     const lines = [COLS.map((c) => cell(c[0])).join(",")].concat(sorted.map((d) => COLS.map(([, k]) => cell(typeof k === "function" ? k(d) : d[k])).join(",")));
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = localDay();
     try { await dl.save({ filename: `device-shelf-${stamp}.csv`, data: "﻿" + lines.join("\r\n") }); toast(`⬇ Exported ${docs.length} units`); }
     catch (e) { if (e && e.code === "declined") return; toast(e && e.code === "rate_limited" ? "A save prompt is already open." : "Couldn't export just now."); }
   }
@@ -3301,7 +3332,7 @@ Reply with JSON only: {"events":[{"date":"YYYY-MM-DD","text":"...","health":"","
     const mine = data.shelves[ME];
     if (!isPlain(mine)) { $("#bkMsg").textContent = "This backup doesn't include your shelf, so there's nothing of yours to restore."; return; }
     const pick = (o) => Object.entries(isPlain(o) ? o : {}).filter(([id, v]) => BK_ID.test(id) && isPlain(v)).slice(0, 1000);
-    const devs = pick(mine.devices).map(([id, v]) => [id, { ...v, owner: ME }]), ns = pick(mine.notes).map(([id, v]) => [id, { ...v, owner: ME }]);
+    const devs = pick(mine.devices).map(([id, v]) => [id, { ...v, owner: ME }]), ns = pick(mine.notes).map(([id, v]) => [id, "owner" in v ? { ...v, owner: ME } : v]);
     const live = await rawShelf(ME);
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const plan = { add: [], changed: [], shelf: isPlain(mine.shelf) && !live.shelf ? mine.shelf : null };

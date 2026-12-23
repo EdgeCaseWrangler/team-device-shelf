@@ -49,6 +49,8 @@ jobs:
         run: node tests/quality-gate.mjs
         env:
           PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+      - name: Check the page lock still matches the page's scripts
+        run: node tests/page-lock.mjs
       - name: Gather only the files visitors need
         # Leave out git data, this workflow and the tests: visitors don't need them.
         run: rsync -a --exclude '.git' --exclude '.github' --exclude 'tests' --exclude '.gitignore' ./ _site/

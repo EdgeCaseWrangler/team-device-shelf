@@ -34,7 +34,7 @@ It's one web page with no build step. Open `index.html` in any browser, or visit
 
 ## How It's Checked
 
-Every change runs through the Quality Gate before it can publish. It blocks the update if the page is missing its language, an image is missing alt text, a link points nowhere, a file it needs is missing, sound plays on its own, or the page loads anything from another site. The fonts and the spreadsheet reader live in this repo for that reason.
+Every change runs through the Quality Gate before it can publish. It blocks the update if the page is missing its language, an image is missing alt text, a link points nowhere, a file it needs is missing, sound plays on its own, or the page loads anything from another site. It also checks the page lock, a list of the only scripts the page may run. The fonts and the spreadsheet reader live in this repo for that reason.
 
 ## Credits
 
